@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <base href="/koki-app-web/">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="KOKI.APP">
+  <meta name="theme-color" content="#0B1B33">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KOKI.APP">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/Icon-192.png"/>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon.png"/>
+  <title>KOKI.APP</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; padding: 0; background: #0B1B33; height: 100%; }
+    #koki-splash {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px;
+      background: #0B1B33; color: #fff;
+      font-family: -apple-system, "SF Arabic", "Segoe UI", Tahoma, sans-serif;
+      text-align: center; padding: 24px; box-sizing: border-box; z-index: 10;
+    }
+    #koki-splash img { width: 96px; height: 96px; border-radius: 22px; }
+    #koki-splash .name { font-size: 26px; font-weight: 700; letter-spacing: .5px; }
+    #koki-splash .msg { font-size: 15px; opacity: .85; }
+    #koki-splash .err { font-size: 15px; line-height: 1.6; color: #ffd7d7; max-width: 320px; display: none; }
+    #koki-splash button {
+      margin-top: 6px; display: none; border: 0; border-radius: 10px;
+      padding: 12px 26px; font-size: 16px; font-weight: 700;
+      background: #c8102e; color: #fff;
+    }
+    #koki-splash .spin {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 3px solid rgba(255,255,255,.25); border-top-color: #fff;
+      animation: koki-spin 1s linear infinite;
+    }
+    @keyframes koki-spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="koki-splash">
+    <img src="icons/Icon-192.png" alt="KOKI.APP">
+    <div class="name">KOKI.APP</div>
+    <div class="spin"></div>
+    <div class="msg">جارٍ التحميل…</div>
+    <div class="err"></div>
+    <button type="button" onclick="location.reload()">إعادة المحاولة</button>
+  </div>
+  <script>
+    // Drop any old service worker: a stale cached copy is a known cause of a blank screen.
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+      navigator.serviceWorker.getRegistrations().then(function (rs) {
+        rs.forEach(function (r) { r.unregister(); });
+      }).catch(function () {});
+    }
+    (function () {
+      var started = Date.now();
+      function booted() {
+        return document.querySelector('flt-glass-pane, flutter-view, flt-scene-host');
+      }
+      function fail(text) {
+        var splash = document.getElementById('koki-splash');
+        if (!splash || booted()) return;
+        var err = splash.querySelector('.err');
+        var btn = splash.querySelector('button');
+        err.textContent = text;
+        err.style.display = 'block';
+        btn.style.display = 'inline-block';
+        var spin = splash.querySelector('.spin');
+        if (spin) spin.style.display = 'none';
+        splash.querySelector('.msg').textContent = '';
+      }
+      window.addEventListener('error', function (e) {
+        if (e && e.message) fail('خطأ في التحميل: ' + e.message);
+      });
+      setTimeout(function () {
+        if (!booted()) fail('التطبيق لم يكتمل تحميله. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.');
+      }, 25000);
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
