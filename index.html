@@ -80,6 +80,13 @@
       window.addEventListener('error', function (e) {
         if (e && e.message) fail('خطأ في التحميل: ' + e.message);
       });
+      var iv = setInterval(function () {
+        if (booted()) {
+          var splash = document.getElementById('koki-splash');
+          if (splash) splash.style.display = 'none';
+          clearInterval(iv);
+        }
+      }, 200);
       setTimeout(function () {
         if (!booted()) fail('التطبيق لم يكتمل تحميله. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.');
       }, 25000);
